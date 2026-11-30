@@ -8,7 +8,7 @@ trigger:
       - main
 
 pool:
-  name: pagopa-dev-linux
+  name: pagopa-d-linux-java-native
 
 resources:
   repositories:
