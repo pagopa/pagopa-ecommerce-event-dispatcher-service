@@ -8,7 +8,7 @@ trigger:
       - main
 
 pool:
-  name: mdp-ffppa
+  name: pagopa-dev-linux
 
 resources:
   repositories:
