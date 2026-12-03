@@ -63,7 +63,7 @@ class NodeClient(
           .success()
           .attributes(
             mapOf(LogTracingUtils.AttributeKeys.CTX_PAYMENT_TOKENS to paymentTokens.toString()))
-            .details(mapOf("close_payment_outcome" to closePaymentResponse.outcome.toString())
+          .details(mapOf("close_payment_outcome" to closePaymentResponse.outcome.toString()))
           .dependency(LogTracingUtils.NODO_DEPENDENCY)
           .logInfo(logger, "Received closePaymentV2 Response")
       }
