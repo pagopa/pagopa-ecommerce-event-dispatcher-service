@@ -1331,11 +1331,11 @@
       "sha256": "Hh5CfDb_Y8RP0w7yktnnc-oxVEYKtiZdP-1-b1vFD7k="
     },
     {
-      "id": "it.pagopa:pagopa-ecommerce-commons:jar:3.14.0",
+      "id": "it.pagopa:pagopa-ecommerce-commons:jar:3.15.0",
       "artifactId": "pagopa-ecommerce-commons",
       "groupId": "it.pagopa",
-      "version": "3.14.0",
-      "sha256": "y4ZFNuTtJdyLDEVzOsa17DU5aBwWF3MfUCrwpm89imM="
+      "version": "3.15.0",
+      "sha256": "U0Hz3V0AsLQwqmPXg0EhnBMC919X6njb-EZIzOkmlBo="
     },
     {
       "id": "org.springframework.boot:spring-boot-starter-web-services:jar:3.4.5",
@@ -1513,11 +1513,11 @@
       "sha256": "AkrT4OPFxXXeSRjo0CCtSv9NtDVjRcDXULlAC5irzZE="
     },
     {
-      "id": "it.pagopa:pagopa-ecommerce-commons:test-jar:tests:3.14.0",
+      "id": "it.pagopa:pagopa-ecommerce-commons:test-jar:tests:3.15.0",
       "artifactId": "pagopa-ecommerce-commons",
       "groupId": "it.pagopa",
-      "version": "3.14.0",
-      "sha256": "Ayk73_xNAUuaIzVV0O36Im5zYFbQTWEfAF_wqdHEFNk="
+      "version": "3.15.0",
+      "sha256": "jZ17bfV6ZoMWKB0rPluy-0oMHko_koc4-HPxLNqFbJw="
     },
     {
       "id": "com.squareup.okhttp3:okhttp:jar:5.3.2",
