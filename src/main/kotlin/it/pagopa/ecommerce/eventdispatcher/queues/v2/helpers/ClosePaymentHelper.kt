@@ -4,10 +4,7 @@ import com.azure.spring.messaging.checkpoint.Checkpointer
 import io.vavr.control.Either
 import it.pagopa.ecommerce.commons.client.QueueAsyncClient
 import it.pagopa.ecommerce.commons.documents.v2.*
-import it.pagopa.ecommerce.commons.documents.v2.authorization.NpgTransactionGatewayAuthorizationData
-import it.pagopa.ecommerce.commons.documents.v2.authorization.NpgTransactionGatewayAuthorizationRequestedData
-import it.pagopa.ecommerce.commons.documents.v2.authorization.PgsTransactionGatewayAuthorizationData
-import it.pagopa.ecommerce.commons.documents.v2.authorization.RedirectTransactionGatewayAuthorizationData
+import it.pagopa.ecommerce.commons.documents.v2.authorization.*
 import it.pagopa.ecommerce.commons.domain.v2.*
 import it.pagopa.ecommerce.commons.domain.v2.pojos.*
 import it.pagopa.ecommerce.commons.generated.npg.v1.dto.OperationResultDto
@@ -92,12 +89,12 @@ data class ClosePaymentEvent(
           httpStatus,
           exception.errorResponse?.description,
           if (exception.statusCode != null) {
-            ClosureErrorData.ErrorType.KO_RESPONSE_RECEIVED
+            ErrorType.KO_RESPONSE_RECEIVED
           } else {
-            ClosureErrorData.ErrorType.COMMUNICATION_ERROR
+            ErrorType.COMMUNICATION_ERROR
           })
       } else {
-        ClosureErrorData(null, null, ClosureErrorData.ErrorType.COMMUNICATION_ERROR)
+        ClosureErrorData(null, null, ErrorType.COMMUNICATION_ERROR)
       }
   }
 
@@ -313,6 +310,13 @@ class ClosePaymentHelper(
     closePaymentTransactionData: ClosePaymentTransactionData
   ) =
     baseTransaction
+      .doOnNext {
+        LogTracingUtils.loggerTracingUtils()
+          .failure()
+          .attributes(
+            mapOf(LogTracingUtils.AttributeKeys.CTX_TRANSACTION_ID to it.transactionId.value()))
+          .logError(logger, exception, "Exception during Nodo closePaymentV2 call")
+      }
       .publishOn(Schedulers.boundedElastic())
       .flatMap { tx -> updateTransactionToClosureError(tx, exception) }
       .flatMap { tx ->
@@ -739,21 +743,36 @@ class ClosePaymentHelper(
             // safe cast here: close payment is performed for user canceled transactions or
             // transactions for which have been requested authorization
           } as BaseTransactionWithRequestedAuthorization
+        val walletInfo =
+          if (baseTransactionWithRequestedAuthorization.transactionAuthorizationRequestData
+            .transactionGatewayAuthorizationRequestedData
+            is NpgTransactionGatewayAuthorizationRequestedData) {
+            baseTransactionWithRequestedAuthorization.transactionAuthorizationRequestData
+              .transactionGatewayAuthorizationRequestedData
+              .let { (it as NpgTransactionGatewayAuthorizationRequestedData).walletInfo }
+          } else {
+            null
+          }
+
         UpdateTransactionStatusTracerUtils.ClosePaymentNodoStatusUpdate(
           updateTransactionStatusOutcome,
           baseTransactionWithRequestedAuthorization.transactionAuthorizationRequestData.pspId,
           baseTransactionWithRequestedAuthorization.transactionAuthorizationRequestData
             .paymentTypeCode,
           baseTransactionWithRequestedAuthorization.clientId,
-          Optional.of(
-              baseTransactionWithRequestedAuthorization.transactionAuthorizationRequestData
-                .transactionGatewayAuthorizationRequestedData)
-            .filter { it is NpgTransactionGatewayAuthorizationRequestedData }
-            .map { it as NpgTransactionGatewayAuthorizationRequestedData }
-            .map { it.walletInfo != null }
-            .orElse(false),
-          nodeResult)
+          walletInfo != null,
+          nodeResult,
+          getWalletOnboardingType(walletInfo),
+        )
       }
     updateTransactionStatusTracerUtils.traceStatusUpdateOperation(statusUpdateInfo)
   }
+
+  fun getWalletOnboardingType(
+    walletInfo: WalletInfo?
+  ): UpdateTransactionStatusTracerUtils.WalletOnboardingType =
+    Optional.ofNullable(walletInfo)
+      .map { it.onboardingType }
+      .map { UpdateTransactionStatusTracerUtils.WalletOnboardingType.valueOf(it.toString()) }
+      .orElse(UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING)
 }
