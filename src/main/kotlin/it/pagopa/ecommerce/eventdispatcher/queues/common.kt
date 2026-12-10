@@ -2,6 +2,7 @@ package it.pagopa.ecommerce.eventdispatcher.queues
 
 import com.azure.core.util.BinaryData
 import com.azure.spring.messaging.checkpoint.Checkpointer
+import it.pagopa.ecommerce.commons.mdcutilities.LogTracingUtils
 import it.pagopa.ecommerce.eventdispatcher.utils.DeadLetterTracedQueueAsyncClient
 import java.nio.charset.StandardCharsets
 import org.slf4j.Logger
@@ -24,7 +25,10 @@ fun writeEventToDeadLetterQueue(
   val binaryData = BinaryData.fromBytes(eventPayload)
   val eventLogString = "event payload: ${eventPayload.toString(StandardCharsets.UTF_8)}"
 
-  QueueCommonsLogger.logger.error("Exception processing event $eventLogString", exception)
+  LogTracingUtils.loggerTracingUtils()
+    .failure()
+    .logErrorWithStackTrace(
+      QueueCommonsLogger.logger, exception, "Exception processing event $eventLogString")
 
   return checkPointer
     .success()
@@ -32,7 +36,10 @@ fun writeEventToDeadLetterQueue(
       QueueCommonsLogger.logger.info("Checkpoint performed successfully for event $eventLogString")
     }
     .doOnError {
-      QueueCommonsLogger.logger.error("Error performing checkpoint for event $eventLogString", it)
+      LogTracingUtils.loggerTracingUtils()
+        .failure()
+        .logErrorWithStackTrace(
+          QueueCommonsLogger.logger, it, "Error performing checkpoint for event $eventLogString")
     }
     .then(
       deadLetterTracedQueueAsyncClient.sendAndTraceDeadLetterQueueEvent(

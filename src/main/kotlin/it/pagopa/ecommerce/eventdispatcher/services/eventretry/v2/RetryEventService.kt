@@ -78,7 +78,7 @@ abstract class RetryEventService<E>(
         LogTracingUtils.loggerTracingUtils()
           .failure()
           .dependency(LogTracingUtils.MONGO_DEPENDENCY)
-          .logError(logger, it, "Error processing retry event")
+          .logErrorWithStackTrace(logger, it, "Error processing retry event")
       }
       .flatMap { enqueueMessage(it, visibilityTimeout, tracingInfo) }
   }
@@ -137,7 +137,12 @@ abstract class RetryEventService<E>(
           .logInfo(logger, "Event sent to queue successfully")
       }
       .then()
-      .doOnError { exception -> logger.error("Error sending event", exception) }
+      .doOnError { exception ->
+        LogTracingUtils.loggerTracingUtils()
+          .failure()
+          .dependency(LogTracingUtils.STORAGE_QUEUE_DEPENDENCY)
+          .logErrorWithStackTrace(logger, exception, "Error sending event")
+      }
 
   private fun queuePayload(event: E, tracingInfo: TracingInfo?): BinaryData {
     return if (tracingInfo != null) {
