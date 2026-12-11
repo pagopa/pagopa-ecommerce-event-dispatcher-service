@@ -2921,6 +2921,69 @@ class TransactionExpirationQueueConsumerTests {
     }
 
   @Test
+  fun `messageReceiver should write event to dead letter queue when postponing refund request evaluation fails`() {
+    val npgTimeToWaitForRefundFromAuthRequest = 10L
+    val eventProcessingDelaySeconds = 10L
+    val transactionExpirationQueueConsumerLocalInstance =
+      TransactionExpirationQueueConsumer(
+        transactionsEventStoreRepository = transactionsEventStoreRepository,
+        transactionsExpiredEventStoreRepository = transactionsExpiredEventStoreRepository,
+        transactionsRefundedEventStoreRepository = transactionsRefundedEventStoreRepository,
+        transactionsViewRepository = transactionsViewRepository,
+        transactionUtils = transactionUtils,
+        refundRequestedAsyncClient = refundRequestedAsyncClient,
+        deadLetterTracedQueueAsyncClient = deadLetterTracedQueueAsyncClient,
+        expirationQueueAsyncClient = expirationQueueAsyncClient,
+        sendPaymentResultTimeoutSeconds = sendPaymentResultTimeout,
+        sendPaymentResultTimeoutOffsetSeconds = sendPaymentResultOffset,
+        transientQueueTTLSeconds = TRANSIENT_QUEUE_TTL_SECONDS,
+        tracingUtils = tracingUtils,
+        strictSerializerProviderV2 = strictJsonSerializerProviderV2,
+        npgService =
+          NpgService(
+            authorizationStateRetrieverService,
+            npgTimeToWaitForRefundFromAuthRequest,
+            eventProcessingDelaySeconds),
+        transactionTracing = transactionTracing)
+    val events =
+      listOf(
+        transactionActivateEvent(npgTransactionGatewayActivationData()),
+        transactionAuthorizationRequestedEvent(
+          TransactionAuthorizationRequestData.PaymentGateway.NPG,
+          npgTransactionGatewayAuthorizationRequestedData()))
+    given(checkpointer.success()).willReturn(Mono.empty())
+    setupTransactionStorageMock(events)
+    given(
+        deadLetterTracedQueueAsyncClient.sendAndTraceDeadLetterQueueEvent(any<BinaryData>(), any()))
+      .willReturn(mono {})
+    given(expirationQueueAsyncClient.sendMessageWithResponse(any<BinaryData>(), any(), any()))
+      .willReturn(Mono.error(RuntimeException("Error sending event to expiration queue")))
+
+    StepVerifier.create(
+        transactionExpirationQueueConsumerLocalInstance.messageReceiver(
+          Either.left(
+            QueueEvent(
+              events.filterIsInstance<TransactionActivatedEvent>().first(), MOCK_TRACING_INFO)),
+          checkpointer,
+          MessageHeaders(mapOf())))
+      .expectNext(Unit)
+      .verifyComplete()
+
+    verify(expirationQueueAsyncClient, times(1))
+      .sendMessageWithResponse(any<BinaryData>(), any(), any())
+    verify(refundRequestedAsyncClient, times(0))
+      .sendMessageWithResponse(any<QueueEvent<*>>(), any(), any())
+    verify(deadLetterTracedQueueAsyncClient, times(1))
+      .sendAndTraceDeadLetterQueueEvent(
+        any<BinaryData>(),
+        eq(
+          DeadLetterTracedQueueAsyncClient.ErrorContext(
+            transactionId = TransactionId(TRANSACTION_ID),
+            transactionEventCode = TransactionEventCode.TRANSACTION_ACTIVATED_EVENT.toString(),
+            errorCategory = DeadLetterTracedQueueAsyncClient.ErrorCategory.PROCESSING_ERROR)))
+  }
+
+  @Test
   fun `messageReceiver should not request refund for a transaction in CLOSED status with closePayment authorization outcome OK near sendPaymentResult expiration offset`() =
     runTest {
       val activatedEvent = transactionActivateEvent()
