@@ -98,7 +98,7 @@ fun updateTransactionToExpired(
         .attributes(
           mapOf(
             LogTracingUtils.AttributeKeys.CTX_TRANSACTION_ID to transaction.transactionId.value()))
-        .logError(logger, error, "Transaction expired error")
+        .logErrorWithStackTrace(logger, error, "Transaction expired error")
     }
 }
 
@@ -333,7 +333,7 @@ fun handlePatchTransactionServiceByAuthData(
   return getAuthorizationData(tx)
     .doOnError { error ->
       LogTracingUtils.loggerTracingUtils()
-        .logError(logger, error, "Transaction getAuthorizationData error")
+        .logErrorWithStackTrace(logger, error, "Transaction getAuthorizationData error")
     }
     .flatMap { authorizationRequestedData ->
       transactionsServiceClient
@@ -345,13 +345,13 @@ fun handlePatchTransactionServiceByAuthData(
         }
         .doOnError { error ->
           LogTracingUtils.loggerTracingUtils()
-            .logError(logger, error, "Transaction PATCH auth request error")
+            .logErrorWithStackTrace(logger, error, "Transaction PATCH auth request error")
         }
     }
     .thenReturn(tx)
     .onErrorResume { exception ->
       LogTracingUtils.loggerTracingUtils()
-        .logError(
+        .logErrorWithStackTrace(
           logger, exception, "Transaction get authorization data or PATCH auth request error")
       Mono.just(tx)
         .flatMap {
@@ -370,7 +370,8 @@ fun handlePatchTransactionServiceByAuthData(
                       mapOf(
                         LogTracingUtils.AttributeKeys.CTX_TRANSACTION_ID to
                           tx.transactionId.value()))
-                    .logError(logger, enqueueException, "Transaction enqueue retry event error ")
+                    .logErrorWithStackTrace(
+                      logger, enqueueException, "Transaction enqueue retry event error ")
                   Mono.just(tx).flatMap {
                     when (enqueueException) {
                       is TooLateRetryAttemptException,
@@ -403,7 +404,7 @@ fun handleGetStateByPatchTransactionService(
     .thenReturn(tx)
     .onErrorResume { exception ->
       LogTracingUtils.loggerTracingUtils()
-        .logError(logger, exception, "Transaction handleGetState error")
+        .logErrorWithStackTrace(logger, exception, "Transaction handleGetState error")
       Mono.just(tx)
         .flatMap {
           when (exception) {
@@ -653,7 +654,7 @@ fun refundTransaction(
     .onErrorResume { exception ->
       LogTracingUtils.loggerTracingUtils()
         .failure()
-        .logError(logger, exception, "Transaction requestRefund error")
+        .logErrorWithStackTrace(logger, exception, "Transaction requestRefund error")
       if (retryCount == 0) {
           // refund error event written only the first time
           updateTransactionToRefundError(
@@ -767,7 +768,7 @@ private fun refundTransactionNPG(
       .cast(NpgTransactionGatewayAuthorizationData::class.java)
       .onErrorResume { error ->
         LogTracingUtils.loggerTracingUtils()
-          .logError(logger, error, "Error performing GET orders with NPG")
+          .logErrorWithStackTrace(logger, error, "Error performing GET orders with NPG")
         when (error) {
           // in case of 4xx NPG errors or invalid response (missing mandatory data such as
           // operationId) write event to dead letter

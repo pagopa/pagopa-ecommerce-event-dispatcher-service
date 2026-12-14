@@ -205,7 +205,8 @@ class AuthorizationRequestedHelper(
                 LogTracingUtils.loggerTracingUtils()
                   .dependency(LogTracingUtils.STORAGE_QUEUE_DEPENDENCY)
                   .failure()
-                  .logError(logger, e, "Error postponing authorization requested event")
+                  .logErrorWithStackTrace(
+                    logger, e, "Error postponing authorization requested event")
               }
           } else {
             updateTransactionStatus(tx, tracingInfo, 0)

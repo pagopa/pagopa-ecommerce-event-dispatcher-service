@@ -15,6 +15,7 @@ import kotlinx.coroutines.reactor.mono
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.*
+import org.slf4j.Logger
 import reactor.core.publisher.Hooks
 import reactor.core.publisher.Mono
 import reactor.test.StepVerifier
@@ -34,12 +35,15 @@ class TransactionAuthorizationRequestedQueueConsumerTest {
 
   private val checkpointer: Checkpointer = mock()
 
+  private val debugLogger: Logger = mock { on { isDebugEnabled } doReturn true }
+
   private val transactionAuthorizationRequestedQueueConsumer =
     spy(
-      TransactionAuthorizationRequestedQueueConsumer(
-        queueConsumerV2 = queueConsumerV2,
-        deadLetterTracedQueueAsyncClient = deadLetterTracedQueueAsyncClient,
-        strictSerializerProviderV2 = strictSerializerProviderV2))
+        TransactionAuthorizationRequestedQueueConsumer(
+          queueConsumerV2 = queueConsumerV2,
+          deadLetterTracedQueueAsyncClient = deadLetterTracedQueueAsyncClient,
+          strictSerializerProviderV2 = strictSerializerProviderV2))
+      .also { it.logger = debugLogger }
 
   @Test
   fun `Should dispatch authorization requested events`() {
