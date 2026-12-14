@@ -219,7 +219,7 @@ class RefundService(
                     "payment_type_code" to paymentTypeCode,
                     "http_error_code" to httpErrorCode.map { it.toString() }.orElse("N/A"),
                     "http_error_body" to responseBody.orElse("N/A")))
-                .logError(
+                .logErrorWithStackTrace(
                   logger, exception, "Error performing Redirect refund operation for transaction")
               httpErrorCode
                 .map {

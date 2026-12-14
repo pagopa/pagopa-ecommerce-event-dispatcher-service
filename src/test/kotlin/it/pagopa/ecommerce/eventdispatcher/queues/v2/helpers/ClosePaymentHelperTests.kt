@@ -421,7 +421,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.OK.toString(), Optional.empty())))
+              ClosePaymentOutcome.OK.toString(), Optional.empty()),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, never())
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, never())
@@ -517,7 +518,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.OK.toString(), Optional.empty())))
+              ClosePaymentOutcome.OK.toString(), Optional.empty()),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, never())
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, never())
@@ -625,7 +627,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.KO.toString(), Optional.empty())))
+              ClosePaymentOutcome.KO.toString(), Optional.empty()),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       assertNull(viewArgumentCaptor.value.closureErrorData)
       verify(transactionTracing, times(1))
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
@@ -725,7 +728,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.KO.toString(), Optional.empty())))
+              ClosePaymentOutcome.KO.toString(), Optional.empty()),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, times(1))
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, times(1))
@@ -987,7 +991,8 @@ class ClosePaymentHelperTests {
           Transaction.ClientId.CHECKOUT,
           false,
           UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-            ClosePaymentOutcome.OK.toString(), Optional.empty())))
+            ClosePaymentOutcome.OK.toString(), Optional.empty()),
+          UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
     assertNull(viewArgumentCaptor.allValues[0].closureErrorData)
     verify(transactionTracing, never())
       .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
@@ -1084,7 +1089,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.OK.toString(), Optional.empty())))
+              ClosePaymentOutcome.OK.toString(), Optional.empty()),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, never())
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, never())
@@ -1285,7 +1291,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.KO.toString(), Optional.empty())))
+              ClosePaymentOutcome.KO.toString(), Optional.empty()),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, never())
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, never())
@@ -1405,7 +1412,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.KO.toString(), Optional.empty())))
+              ClosePaymentOutcome.KO.toString(), Optional.empty()),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, never())
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, never())
@@ -1640,7 +1648,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.KO.toString(), Optional.of("HTTP code:[N/A] - descr:[N/A]"))))
+              ClosePaymentOutcome.KO.toString(), Optional.of("HTTP code:[N/A] - descr:[N/A]")),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       viewArgumentCaptor.allValues.last().let {
         assertNull(it.closureErrorData!!.errorDescription)
         assertNull(it.closureErrorData!!.httpErrorCode)
@@ -1770,7 +1779,8 @@ class ClosePaymentHelperTests {
           Transaction.ClientId.CHECKOUT,
           false,
           UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-            ClosePaymentOutcome.KO.toString(), Optional.of("HTTP code:[N/A] - descr:[N/A]"))))
+            ClosePaymentOutcome.KO.toString(), Optional.of("HTTP code:[N/A] - descr:[N/A]")),
+          UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
 
     verify(transactionTracing, never())
       .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
@@ -1883,7 +1893,8 @@ class ClosePaymentHelperTests {
           Transaction.ClientId.CHECKOUT,
           false,
           UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-            ClosePaymentOutcome.KO.toString(), Optional.of("HTTP code:[N/A] - descr:[N/A]"))))
+            ClosePaymentOutcome.KO.toString(), Optional.of("HTTP code:[N/A] - descr:[N/A]")),
+          UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
     viewArgumentCaptor.allValues
       .filter { it.status == TransactionStatusDto.CLOSURE_ERROR }
       .forEach {
@@ -2002,7 +2013,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.KO.toString(), Optional.of("HTTP code:[N/A] - descr:[N/A]"))))
+              ClosePaymentOutcome.KO.toString(), Optional.of("HTTP code:[N/A] - descr:[N/A]")),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, never())
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, never())
@@ -2119,7 +2131,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.KO.toString(), Optional.of("HTTP code:[N/A] - descr:[N/A]"))))
+              ClosePaymentOutcome.KO.toString(), Optional.of("HTTP code:[N/A] - descr:[N/A]")),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
 
       viewArgumentCaptor.allValues.last().let {
         assertNull(it.closureErrorData!!.errorDescription)
@@ -2238,7 +2251,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.KO.toString(), Optional.of("HTTP code:[N/A] - descr:[N/A]"))))
+              ClosePaymentOutcome.KO.toString(), Optional.of("HTTP code:[N/A] - descr:[N/A]")),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
 
       verify(transactionTracing, never())
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
@@ -3101,7 +3115,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.OK.toString(), Optional.empty())))
+              ClosePaymentOutcome.OK.toString(), Optional.empty()),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, never())
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, never())
@@ -3196,7 +3211,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.OK.toString(), Optional.empty())))
+              ClosePaymentOutcome.OK.toString(), Optional.empty()),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, never())
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, never())
@@ -3299,7 +3315,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.KO.toString(), Optional.empty())))
+              ClosePaymentOutcome.KO.toString(), Optional.empty()),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, times(1))
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, times(1))
@@ -3393,7 +3410,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.KO.toString(), Optional.empty())))
+              ClosePaymentOutcome.KO.toString(), Optional.empty()),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, times(1))
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, times(1))
@@ -3523,7 +3541,8 @@ class ClosePaymentHelperTests {
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
               ClosePaymentOutcome.KO.toString(),
-              Optional.of("HTTP code:[422] - descr:[Node did not receive RPT yet]"))))
+              Optional.of("HTTP code:[422] - descr:[Node did not receive RPT yet]")),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       viewArgumentCaptor.allValues
         .filter { it.status == TransactionStatusDto.CLOSURE_ERROR }
         .forEach {
@@ -3651,7 +3670,8 @@ class ClosePaymentHelperTests {
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
               ClosePaymentOutcome.KO.toString(),
-              Optional.of("HTTP code:[422] - descr:[Node did not receive RPT yet]"))))
+              Optional.of("HTTP code:[422] - descr:[Node did not receive RPT yet]")),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       viewArgumentCaptor.allValues
         .filter { it.status == TransactionStatusDto.CLOSURE_ERROR }
         .forEach {
@@ -3765,7 +3785,8 @@ class ClosePaymentHelperTests {
           false,
           UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
             ClosePaymentOutcome.KO.toString(),
-            Optional.of("HTTP code:[422] - descr:[${nodeErrorDescription ?: "N/A"}]"))))
+            Optional.of("HTTP code:[422] - descr:[${nodeErrorDescription ?: "N/A"}]")),
+          UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
     viewArgumentCaptor.allValues
       .filter { it.status == TransactionStatusDto.CLOSURE_ERROR }
       .forEach {
@@ -3876,7 +3897,8 @@ class ClosePaymentHelperTests {
           false,
           UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
             ClosePaymentOutcome.KO.toString(),
-            Optional.of("HTTP code:[422] - descr:[${nodeErrorDescription ?: "N/A"}]"))))
+            Optional.of("HTTP code:[422] - descr:[${nodeErrorDescription ?: "N/A"}]")),
+          UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
     verify(transactionTracing, never())
       .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
     verify(mockOpenTelemetryUtils, never())
@@ -3986,7 +4008,8 @@ class ClosePaymentHelperTests {
           false,
           UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
             ClosePaymentOutcome.KO.toString(),
-            Optional.of("HTTP code:[422] - descr:[${nodeErrorDescription ?: "N/A"}]"))))
+            Optional.of("HTTP code:[422] - descr:[${nodeErrorDescription ?: "N/A"}]")),
+          UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
     verify(transactionTracing, never())
       .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
     verify(mockOpenTelemetryUtils, never())
@@ -4092,7 +4115,8 @@ class ClosePaymentHelperTests {
           false,
           UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
             ClosePaymentOutcome.KO.toString(),
-            Optional.of("HTTP code:[422] - descr:[${nodeErrorDescription ?: "N/A"}]"))))
+            Optional.of("HTTP code:[422] - descr:[${nodeErrorDescription ?: "N/A"}]")),
+          UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
     verify(transactionTracing, never())
       .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
     verify(mockOpenTelemetryUtils, never())
@@ -4202,7 +4226,8 @@ class ClosePaymentHelperTests {
           false,
           UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
             ClosePaymentOutcome.KO.toString(),
-            Optional.of("HTTP code:[$nodeHttpErrorCode] - descr:[some error description]"))))
+            Optional.of("HTTP code:[$nodeHttpErrorCode] - descr:[some error description]")),
+          UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
     verify(refundQueueAsyncClient, times(1))
       .sendMessageWithResponse(any<QueueEvent<TransactionRefundRequestedEvent>>(), any(), any())
     val expectedViewUpdateStatuses =
@@ -4336,7 +4361,8 @@ class ClosePaymentHelperTests {
           false,
           UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
             ClosePaymentOutcome.KO.toString(),
-            Optional.of("HTTP code:[$nodeHttpErrorCode] - descr:[some error description]"))))
+            Optional.of("HTTP code:[$nodeHttpErrorCode] - descr:[some error description]")),
+          UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
     verify(refundQueueAsyncClient, times(1))
       .sendMessageWithResponse(any<QueueEvent<TransactionRefundRequestedEvent>>(), any(), any())
     val expectedViewUpdateStatuses =
@@ -4478,7 +4504,8 @@ class ClosePaymentHelperTests {
           false,
           UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
             ClosePaymentOutcome.KO.toString(),
-            Optional.of("HTTP code:[$expectedHttpErrorCode] - descr:[$expectedErrorDescription]"))))
+            Optional.of("HTTP code:[$expectedHttpErrorCode] - descr:[$expectedErrorDescription]")),
+          UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
     viewArgumentCaptor.allValues.last().let {
       assertEquals(expectedClosureErrorData, it.closureErrorData)
     }
@@ -4585,7 +4612,8 @@ class ClosePaymentHelperTests {
           false,
           UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
             ClosePaymentOutcome.KO.toString(),
-            Optional.of("HTTP code:[$expectedHttpErrorCode] - descr:[$expectedErrorDescription]"))))
+            Optional.of("HTTP code:[$expectedHttpErrorCode] - descr:[$expectedErrorDescription]")),
+          UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
     verify(transactionTracing, never())
       .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
     verify(mockOpenTelemetryUtils, never())
@@ -4720,7 +4748,8 @@ class ClosePaymentHelperTests {
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
               ClosePaymentOutcome.KO.toString(),
-              Optional.of("HTTP code:[422] - descr:[Node did not receive RPT yet]"))))
+              Optional.of("HTTP code:[422] - descr:[Node did not receive RPT yet]")),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, never())
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, never())
@@ -4844,7 +4873,8 @@ class ClosePaymentHelperTests {
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
               ClosePaymentOutcome.KO.toString(),
-              Optional.of("HTTP code:[422] - descr:[Node did not receive RPT yet]"))))
+              Optional.of("HTTP code:[422] - descr:[Node did not receive RPT yet]")),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, never())
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, never())
@@ -4954,7 +4984,8 @@ class ClosePaymentHelperTests {
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
               ClosePaymentOutcome.KO.toString(),
-              Optional.of("HTTP code:[422] - descr:[unknown error]"))))
+              Optional.of("HTTP code:[422] - descr:[unknown error]")),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, never())
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, never())
@@ -5059,7 +5090,8 @@ class ClosePaymentHelperTests {
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
               ClosePaymentOutcome.KO.toString(),
-              Optional.of("HTTP code:[422] - descr:[unknown error]"))))
+              Optional.of("HTTP code:[422] - descr:[unknown error]")),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, never())
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, never())
@@ -5167,7 +5199,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.KO.toString(), Optional.of("HTTP code:[422] - descr:[N/A]"))))
+              ClosePaymentOutcome.KO.toString(), Optional.of("HTTP code:[422] - descr:[N/A]")),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, never())
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, never())
@@ -5270,7 +5303,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.KO.toString(), Optional.of("HTTP code:[422] - descr:[N/A]"))))
+              ClosePaymentOutcome.KO.toString(), Optional.of("HTTP code:[422] - descr:[N/A]")),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, never())
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, never())
@@ -5381,7 +5415,8 @@ class ClosePaymentHelperTests {
           false,
           UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
             ClosePaymentOutcome.KO.toString(),
-            Optional.of("HTTP code:[$nodeHttpErrorCode] - descr:[some error description]"))))
+            Optional.of("HTTP code:[$nodeHttpErrorCode] - descr:[some error description]")),
+          UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
     val expectedViewUpdateStatuses =
       listOf(
         TransactionStatusDto.CLOSURE_ERROR,
@@ -5510,7 +5545,8 @@ class ClosePaymentHelperTests {
           false,
           UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
             ClosePaymentOutcome.KO.toString(),
-            Optional.of("HTTP code:[$nodeHttpErrorCode] - descr:[some error description]"))))
+            Optional.of("HTTP code:[$nodeHttpErrorCode] - descr:[some error description]")),
+          UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
     val expectedViewUpdateStatuses =
       listOf(
         TransactionStatusDto.CLOSURE_ERROR,
@@ -5634,7 +5670,8 @@ class ClosePaymentHelperTests {
           false,
           UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
             ClosePaymentOutcome.KO.toString(),
-            Optional.of("HTTP code:[$expectedHttpErrorCode] - descr:[$expectedErrorDescription]"))))
+            Optional.of("HTTP code:[$expectedHttpErrorCode] - descr:[$expectedErrorDescription]")),
+          UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
     verify(transactionTracing, never())
       .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
     verify(mockOpenTelemetryUtils, never())
@@ -5739,7 +5776,8 @@ class ClosePaymentHelperTests {
           false,
           UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
             ClosePaymentOutcome.KO.toString(),
-            Optional.of("HTTP code:[$expectedHttpErrorCode] - descr:[$expectedErrorDescription]"))))
+            Optional.of("HTTP code:[$expectedHttpErrorCode] - descr:[$expectedErrorDescription]")),
+          UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
     verify(transactionTracing, never())
       .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
     verify(mockOpenTelemetryUtils, never())
@@ -5868,7 +5906,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.KO.toString(), Optional.empty())))
+              ClosePaymentOutcome.KO.toString(), Optional.empty()),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, never())
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, never())
@@ -5986,7 +6025,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             false,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.KO.toString(), Optional.empty())))
+              ClosePaymentOutcome.KO.toString(), Optional.empty()),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, never())
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, never())
@@ -6227,7 +6267,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             true,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.OK.toString(), Optional.empty())))
+              ClosePaymentOutcome.OK.toString(), Optional.empty()),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, never())
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, never())
@@ -6324,7 +6365,8 @@ class ClosePaymentHelperTests {
             Transaction.ClientId.CHECKOUT,
             true,
             UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-              ClosePaymentOutcome.OK.toString(), Optional.empty())))
+              ClosePaymentOutcome.OK.toString(), Optional.empty()),
+            UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
       verify(transactionTracing, never())
         .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
       verify(mockOpenTelemetryUtils, never())
@@ -6431,7 +6473,8 @@ class ClosePaymentHelperTests {
           clientId,
           false,
           UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-            ClosePaymentOutcome.OK.toString(), Optional.empty())))
+            ClosePaymentOutcome.OK.toString(), Optional.empty()),
+          UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
     verify(transactionTracing, never())
       .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
     verify(mockOpenTelemetryUtils, never())
@@ -6529,7 +6572,8 @@ class ClosePaymentHelperTests {
           clientId,
           false,
           UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
-            ClosePaymentOutcome.OK.toString(), Optional.empty())))
+            ClosePaymentOutcome.OK.toString(), Optional.empty()),
+          UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
     verify(transactionTracing, never())
       .addSpanAttributesCanceledOrUnauthorizedFlowFromTransaction(any(), any())
     verify(mockOpenTelemetryUtils, never())
@@ -6640,7 +6684,8 @@ class ClosePaymentHelperTests {
           false,
           UpdateTransactionStatusTracerUtils.GatewayOutcomeResult(
             ClosePaymentOutcome.KO.toString(),
-            Optional.of("HTTP code:[400] - descr:[$nodoErrorDescription]"))))
+            Optional.of("HTTP code:[400] - descr:[$nodoErrorDescription]")),
+          UpdateTransactionStatusTracerUtils.WalletOnboardingType.STANDARD_ONBOARDING))
     val expectedViewUpdateStatuses =
       listOf(
         TransactionStatusDto.CLOSURE_ERROR,

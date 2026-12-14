@@ -65,8 +65,12 @@ class TransactionAuthorizationRequestedQueueConsumer(
       .flatMap { e ->
         when (e.event) {
           is TransactionAuthorizationRequestedEventV2 -> {
-            logger.debug(
-              "Event {} with tracing info {} dispatched to V2 handler", e.event, e.tracingInfo)
+            if (logger.isDebugEnabled) {
+              LogTracingUtils.loggerTracingUtils()
+                .logDebug(
+                  logger,
+                  "Event ${e.event} with tracing info ${e.tracingInfo} dispatched to V2 handler")
+            }
             queueConsumerV2.messageReceiver(e, checkPointer)
           }
           else -> {

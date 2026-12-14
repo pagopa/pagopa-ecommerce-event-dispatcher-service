@@ -58,11 +58,12 @@ class NodeClient(
           }
         })
       .bodyToMono(ClosePaymentResponseDto::class.java)
-      .doOnNext { _ ->
+      .doOnNext { closePaymentResponse ->
         LogTracingUtils.loggerTracingUtils()
           .success()
           .attributes(
             mapOf(LogTracingUtils.AttributeKeys.CTX_PAYMENT_TOKENS to paymentTokens.toString()))
+          .details(mapOf("close_payment_outcome" to closePaymentResponse.outcome.toString()))
           .dependency(LogTracingUtils.NODO_DEPENDENCY)
           .logInfo(logger, "Received closePaymentV2 Response")
       }
@@ -72,7 +73,8 @@ class NodeClient(
           .attributes(
             mapOf(LogTracingUtils.AttributeKeys.CTX_PAYMENT_TOKENS to paymentTokens.toString()))
           .dependency(LogTracingUtils.NODO_DEPENDENCY)
-          .logError(logger, exception, "Received closePaymentV2 Response Status Error")
+          .logErrorWithStackTrace(
+            logger, exception, "Received closePaymentV2 Response Status Error")
         if (exception is ResponseStatusException) {
           ClosePaymentErrorResponseException(
             exception.statusCode,

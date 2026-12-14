@@ -88,7 +88,7 @@ class DeadLetterTracedQueueAsyncClient(
                   "binary_data" to binaryData.toString(),
                   "queue_name" to deadLetterQueueAsyncClient.queueName,
                   "send_reason" to errorContext.errorCategory.toString()))
-              .logError(logger, exception, "Error sending event to queue")
+              .logErrorWithStackTrace(logger, exception, "Error sending event to queue")
           }
           .then(mono {})
       },
