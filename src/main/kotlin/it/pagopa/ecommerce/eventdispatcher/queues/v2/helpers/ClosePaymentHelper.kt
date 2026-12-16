@@ -315,7 +315,7 @@ class ClosePaymentHelper(
           .failure()
           .attributes(
             mapOf(LogTracingUtils.AttributeKeys.CTX_TRANSACTION_ID to it.transactionId.value()))
-          .logError(logger, exception, "Exception during Nodo closePaymentV2 call")
+          .logErrorWithStackTrace(logger, exception, "Exception during Nodo closePaymentV2 call")
       }
       .publishOn(Schedulers.boundedElastic())
       .flatMap { tx -> updateTransactionToClosureError(tx, exception) }

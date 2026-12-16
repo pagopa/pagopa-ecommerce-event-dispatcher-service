@@ -73,7 +73,8 @@ class NodeClient(
           .attributes(
             mapOf(LogTracingUtils.AttributeKeys.CTX_PAYMENT_TOKENS to paymentTokens.toString()))
           .dependency(LogTracingUtils.NODO_DEPENDENCY)
-          .logError(logger, exception, "Received closePaymentV2 Response Status Error")
+          .logErrorWithStackTrace(
+            logger, exception, "Received closePaymentV2 Response Status Error")
         if (exception is ResponseStatusException) {
           ClosePaymentErrorResponseException(
             exception.statusCode,

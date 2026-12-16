@@ -235,7 +235,7 @@ class TransactionExpirationQueueConsumer(
                         "time_to_live" to transientQueueTTLSeconds.toString(),
                         "send_reason" to "refund processing postponed",
                         "queue_name" to expirationQueueAsyncClient.queueName))
-                    .logError(logger, it, "Error sending event to queue")
+                    .logErrorWithStackTrace(logger, it, "Error sending event to queue")
                 }
                 .thenReturn(false)
             }
