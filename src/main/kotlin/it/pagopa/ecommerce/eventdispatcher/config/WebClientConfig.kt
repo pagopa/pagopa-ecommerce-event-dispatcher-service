@@ -4,8 +4,6 @@ import com.fasterxml.jackson.annotation.JsonInclude
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.databind.SerializationFeature
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule
-import io.netty.channel.ChannelOption
-import io.netty.handler.timeout.ReadTimeoutHandler
 import it.pagopa.ecommerce.commons.client.NodeForwarderClient
 import it.pagopa.ecommerce.eventdispatcher.queues.v2.helpers.ClosePaymentRequestMixin
 import it.pagopa.generated.ecommerce.nodo.v2.dto.ClosePaymentRequestV2Dto
@@ -17,21 +15,17 @@ import it.pagopa.generated.notifications.v1.ApiClient
 import it.pagopa.generated.notifications.v1.api.DefaultApi
 import it.pagopa.generated.transactionauthrequests.v2.ApiClient as TransanctionsApiClient
 import it.pagopa.generated.transactionauthrequests.v2.api.TransactionsApi
-import java.util.concurrent.TimeUnit
 import org.springframework.beans.factory.annotation.Qualifier
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.codec.StringDecoder
 import org.springframework.http.MediaType
-import org.springframework.http.client.reactive.ReactorClientHttpConnector
 import org.springframework.http.codec.ClientCodecConfigurer
 import org.springframework.http.codec.json.Jackson2JsonDecoder
 import org.springframework.http.codec.json.Jackson2JsonEncoder
 import org.springframework.web.reactive.function.client.ExchangeStrategies
 import org.springframework.web.reactive.function.client.WebClient
-import reactor.netty.Connection
-import reactor.netty.http.client.HttpClient
 
 @Configuration
 class WebClientConfig {
@@ -53,14 +47,6 @@ class WebClientConfig {
     @Value("\${nodo.connectionTimeout}") nodoConnectionTimeout: Int,
     @Value("\${nodo.nodeforecommerce.apikey}") nodeForEcommerceApiKey: String
   ): WebClient {
-    val httpClient: HttpClient =
-      HttpClient.create()
-        .resolver { it.ndots(1) }
-        .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, nodoConnectionTimeout)
-        .doOnConnected { connection ->
-          connection.addHandlerLast(ReadTimeoutHandler(nodoReadTimeout, TimeUnit.MILLISECONDS))
-        }
-
     val exchangeStrategies =
       ExchangeStrategies.builder()
         .codecs { clientCodecConfigurer: ClientCodecConfigurer ->
@@ -77,7 +63,7 @@ class WebClientConfig {
         .build()
 
     return WebClient.builder()
-      .clientConnector(ReactorClientHttpConnector(httpClient))
+      .clientConnector(WebClientTransport.connector(nodoReadTimeout, nodoConnectionTimeout))
       .exchangeStrategies(exchangeStrategies)
       .baseUrl(nodoUri)
       .defaultHeader("ocp-apim-subscription-key", nodeForEcommerceApiKey)
@@ -90,17 +76,11 @@ class WebClientConfig {
     @Value("\${notificationsService.readTimeout}") notificationsServiceReadTimeout: Int,
     @Value("\${notificationsService.connectionTimeout}") notificationsServiceConnectionTimeout: Int
   ): DefaultApi {
-    val httpClient =
-      HttpClient.create()
-        .resolver { it.ndots(1) }
-        .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, notificationsServiceConnectionTimeout)
-        .doOnConnected { connection: Connection ->
-          connection.addHandlerLast(
-            ReadTimeoutHandler(notificationsServiceReadTimeout.toLong(), TimeUnit.MILLISECONDS))
-        }
     val webClient =
       ApiClient.buildWebClientBuilder()
-        .clientConnector(ReactorClientHttpConnector(httpClient))
+        .clientConnector(
+          WebClientTransport.connector(
+            notificationsServiceReadTimeout.toLong(), notificationsServiceConnectionTimeout))
         .baseUrl(notificationsServiceUri)
         .build()
     return DefaultApi(ApiClient(webClient).setBasePath(notificationsServiceUri))
@@ -113,17 +93,11 @@ class WebClientConfig {
     @Value("\${transactionsService.connectionTimeout}") transactionsServiceConnectionTimeout: Int,
     @Value("\${transactionsService.apiKey}") transactionsServiceApiKey: String
   ): TransactionsApi {
-    val httpClient =
-      HttpClient.create()
-        .resolver { it.ndots(1) }
-        .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, transactionsServiceConnectionTimeout)
-        .doOnConnected { connection: Connection ->
-          connection.addHandlerLast(
-            ReadTimeoutHandler(transactionsServiceReadTimeout.toLong(), TimeUnit.MILLISECONDS))
-        }
     val webClient =
       ApiClient.buildWebClientBuilder()
-        .clientConnector(ReactorClientHttpConnector(httpClient))
+        .clientConnector(
+          WebClientTransport.connector(
+            transactionsServiceReadTimeout.toLong(), transactionsServiceConnectionTimeout))
         .baseUrl(transactionsServiceUri)
         .build()
 
@@ -168,17 +142,11 @@ class WebClientConfig {
     @Value("\${userStatsService.connectionTimeout}") userStatsServiceConnectionTimeout: Int,
     @Value("\${userStatsService.apiKey}") userStatsServiceApiKey: String
   ): UserStatsApi {
-    val httpClient =
-      HttpClient.create()
-        .resolver { it.ndots(1) }
-        .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, userStatsServiceConnectionTimeout)
-        .doOnConnected { connection: Connection ->
-          connection.addHandlerLast(
-            ReadTimeoutHandler(userStatsServiceReadTimeout.toLong(), TimeUnit.MILLISECONDS))
-        }
     val webClient =
       ApiClient.buildWebClientBuilder()
-        .clientConnector(ReactorClientHttpConnector(httpClient))
+        .clientConnector(
+          WebClientTransport.connector(
+            userStatsServiceReadTimeout.toLong(), userStatsServiceConnectionTimeout))
         .baseUrl(userStatsServiceUri)
         .build()
 

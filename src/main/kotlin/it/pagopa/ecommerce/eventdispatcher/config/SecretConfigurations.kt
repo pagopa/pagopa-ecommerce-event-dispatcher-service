@@ -13,22 +13,34 @@ class SecretConfigurations {
   @Bean("eCommercePersonalDataVaultApi")
   fun eCommercePersonalDataVaultApiClient(
     @Value("\${confidentialDataManager.personalDataVault.apiKey}") personalDataVaultApiKey: String,
-    @Value("\${confidentialDataManager.personalDataVault.apiBasePath}") apiBasePath: String
-  ): TokenApi {
-    val pdvApiClient = ApiClient()
-    pdvApiClient.setApiKey(personalDataVaultApiKey)
-    pdvApiClient.setBasePath(apiBasePath)
-    return TokenApi(pdvApiClient)
-  }
+    @Value("\${confidentialDataManager.personalDataVault.apiBasePath}") apiBasePath: String,
+    @Value("\${confidentialDataManager.personalDataVault.readTimeout}") readTimeout: Long,
+    @Value("\${confidentialDataManager.personalDataVault.connectionTimeout}") connectionTimeout: Int
+  ): TokenApi =
+    personalDataVaultApi(personalDataVaultApiKey, apiBasePath, readTimeout, connectionTimeout)
 
   @Bean("walletSessionPersonalDataVaultApi")
   fun walletSessionPersonalDataVaultApiClient(
     @Value("\${confidentialDataManager.walletSessionPersonalDataVault.apiKey}")
     personalDataVaultApiKey: String,
-    @Value("\${confidentialDataManager.personalDataVault.apiBasePath}") apiBasePath: String
+    @Value("\${confidentialDataManager.personalDataVault.apiBasePath}") apiBasePath: String,
+    @Value("\${confidentialDataManager.personalDataVault.readTimeout}") readTimeout: Long,
+    @Value("\${confidentialDataManager.personalDataVault.connectionTimeout}") connectionTimeout: Int
+  ): TokenApi =
+    personalDataVaultApi(personalDataVaultApiKey, apiBasePath, readTimeout, connectionTimeout)
+
+  private fun personalDataVaultApi(
+    apiKey: String,
+    apiBasePath: String,
+    readTimeout: Long,
+    connectionTimeout: Int
   ): TokenApi {
-    val pdvApiClient = ApiClient()
-    pdvApiClient.setApiKey(personalDataVaultApiKey)
+    val webClient =
+      ApiClient.buildWebClientBuilder()
+        .clientConnector(WebClientTransport.connector(readTimeout, connectionTimeout))
+        .build()
+    val pdvApiClient = ApiClient(webClient)
+    pdvApiClient.setApiKey(apiKey)
     pdvApiClient.setBasePath(apiBasePath)
     return TokenApi(pdvApiClient)
   }
