@@ -9,13 +9,12 @@ import it.pagopa.ecommerce.commons.generated.server.model.TransactionStatusDto
 import it.pagopa.ecommerce.commons.queues.StrictJsonSerializerProvider
 import it.pagopa.ecommerce.eventdispatcher.repositories.TransactionsEventStoreRepository
 import it.pagopa.ecommerce.eventdispatcher.repositories.TransactionsViewRepository
-import it.pagopa.ecommerce.eventdispatcher.services.RefundService
 import java.time.Duration
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 
-@Service(RefundRetryService.QUALFIER)
+@Service(RefundRetryService.QUALIFIER)
 class RefundRetryService(
   @Autowired private val refundRetryQueueAsyncClient: QueueAsyncClient,
   @Value("\${refundRetry.eventOffsetSeconds}") private val refundRetryOffset: Int,
@@ -37,7 +36,7 @@ class RefundRetryService(
     strictSerializerProviderV2 = strictSerializerProviderV2) {
 
   companion object {
-    const val QUALFIER = "RefundRetryServiceV2"
+    const val QUALIFIER = "RefundRetryServiceV2"
   }
 
   override fun buildRetryEvent(
@@ -49,10 +48,7 @@ class RefundRetryService(
     TransactionRefundRetriedEvent(
       transactionId.value(),
       TransactionRefundRetriedData(
-        transactionGatewayAuthorizationData,
-        RefundService.exceptionToRefundErrorData(
-          transactionStatusDto = newTransactionStatus(), throwable = throwable),
-        transactionRetriedData.retryCount))
+        transactionGatewayAuthorizationData, null, transactionRetriedData.retryCount))
       as TransactionEvent<BaseTransactionRetriedData>
 
   override fun newTransactionStatus(): TransactionStatusDto = TransactionStatusDto.REFUND_ERROR

@@ -655,13 +655,8 @@ fun refundTransaction(
       LogTracingUtils.loggerTracingUtils()
         .failure()
         .logErrorWithStackTrace(logger, exception, "Transaction requestRefund error")
-      if (retryCount == 0) {
-          // refund error event written only the first time
-          updateTransactionToRefundError(
-            tx, transactionsEventStoreRepository, transactionsViewRepository, exception)
-        } else {
-          Mono.just(tx)
-        }
+      updateTransactionToRefundError(
+          tx, transactionsEventStoreRepository, transactionsViewRepository, exception)
         .flatMap {
           when (exception) {
             // Enqueue retry event only if refund is allowed
