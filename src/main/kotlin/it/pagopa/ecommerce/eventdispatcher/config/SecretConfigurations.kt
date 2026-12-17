@@ -1,5 +1,6 @@
 package it.pagopa.ecommerce.eventdispatcher.config
 
+import it.pagopa.ecommerce.commons.client.WebClientTransport
 import it.pagopa.ecommerce.commons.utils.ConfidentialDataManager
 import it.pagopa.generated.pdv.v1.ApiClient
 import it.pagopa.generated.pdv.v1.api.TokenApi
@@ -14,7 +15,7 @@ class SecretConfigurations {
   fun eCommercePersonalDataVaultApiClient(
     @Value("\${confidentialDataManager.personalDataVault.apiKey}") personalDataVaultApiKey: String,
     @Value("\${confidentialDataManager.personalDataVault.apiBasePath}") apiBasePath: String,
-    @Value("\${confidentialDataManager.personalDataVault.readTimeout}") readTimeout: Long,
+    @Value("\${confidentialDataManager.personalDataVault.readTimeout}") readTimeout: Int,
     @Value("\${confidentialDataManager.personalDataVault.connectionTimeout}") connectionTimeout: Int
   ): TokenApi =
     personalDataVaultApi(personalDataVaultApiKey, apiBasePath, readTimeout, connectionTimeout)
@@ -24,7 +25,7 @@ class SecretConfigurations {
     @Value("\${confidentialDataManager.walletSessionPersonalDataVault.apiKey}")
     personalDataVaultApiKey: String,
     @Value("\${confidentialDataManager.personalDataVault.apiBasePath}") apiBasePath: String,
-    @Value("\${confidentialDataManager.personalDataVault.readTimeout}") readTimeout: Long,
+    @Value("\${confidentialDataManager.personalDataVault.readTimeout}") readTimeout: Int,
     @Value("\${confidentialDataManager.personalDataVault.connectionTimeout}") connectionTimeout: Int
   ): TokenApi =
     personalDataVaultApi(personalDataVaultApiKey, apiBasePath, readTimeout, connectionTimeout)
@@ -32,7 +33,7 @@ class SecretConfigurations {
   private fun personalDataVaultApi(
     apiKey: String,
     apiBasePath: String,
-    readTimeout: Long,
+    readTimeout: Int,
     connectionTimeout: Int
   ): TokenApi {
     val webClient =
