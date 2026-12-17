@@ -4,13 +4,13 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import io.opentelemetry.api.trace.Tracer
 import it.pagopa.ecommerce.commons.client.NpgClient
 import it.pagopa.ecommerce.commons.client.WebClientTransport
+import it.pagopa.ecommerce.commons.generated.npg.v1.ApiClient as NpgApiClient
 import it.pagopa.ecommerce.commons.generated.npg.v1.api.PaymentServicesApi
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.stereotype.Component
 import org.springframework.web.util.DefaultUriBuilderFactory
-import it.pagopa.ecommerce.commons.generated.npg.v1.ApiClient as NpgApiClient
 
 @Component
 class PaymentGatewayClient {
