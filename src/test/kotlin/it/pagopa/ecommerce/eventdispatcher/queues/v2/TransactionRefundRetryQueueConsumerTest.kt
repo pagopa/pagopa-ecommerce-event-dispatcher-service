@@ -786,6 +786,11 @@ class TransactionRefundRetryQueueConsumerTest {
       given(transactionsViewRepository.save(transactionViewRepositoryCaptor.capture())).willAnswer {
         Mono.just(it.arguments[0])
       }
+      given(transactionsViewRepository.findByTransactionId(TransactionTestUtils.TRANSACTION_ID))
+        .willReturn(
+          Mono.just(
+            TransactionTestUtils.transactionDocument(
+              TransactionStatusDto.REFUND_ERROR, ZonedDateTime.now())))
       given(refundService.requestNpgRefund(any(), any(), any(), any(), any(), any()))
         .willReturn(Mono.error(BadGatewayException("mockError")))
       given(
@@ -804,7 +809,7 @@ class TransactionRefundRetryQueueConsumerTest {
       /* Asserts */
       verify(checkpointer, times(1)).success()
       verify(refundService, times(1)).requestNpgRefund(any(), any(), any(), any(), any(), any())
-      verify(transactionsRefundedEventStoreRepository, times(0))
+      verify(transactionsRefundedEventStoreRepository, times(1))
         .insert(transactionRefundEventStoreCaptor.capture())
       verify(transactionsViewRepository, times(0)).save(transactionViewRepositoryCaptor.capture())
       verify(refundRetryService, times(1))
@@ -973,7 +978,7 @@ class TransactionRefundRetryQueueConsumerTest {
       /* Asserts */
       verify(checkpointer, times(1)).success()
       verify(refundService, times(1)).requestNpgRefund(any(), any(), any(), any(), any(), any())
-      verify(transactionsRefundedEventStoreRepository, times(0))
+      verify(transactionsRefundedEventStoreRepository, times(1))
         .insert(transactionRefundEventStoreCaptor.capture())
       verify(transactionsViewRepository, times(0)).save(transactionViewRepositoryCaptor.capture())
       verify(refundRetryService, times(1))
